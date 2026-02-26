@@ -1,0 +1,67 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary:         #8352A5;
+  --primary-dark:    #6B3D8A;
+  --primary-light:   #9F6DC0;
+  --primary-pale:    #F5EEF9;
+  --primary-pale2:   #EAD9F5;
+
+  --background:      #FAFAFA;
+  --surface:         #FFFFFF;
+  --border:          #E8E0EF;
+
+  --text-main:       #1A1225;
+  --text-muted:      #7A6E85;
+  --text-light:      #B0A8BC;
+
+  --success:         #22C55E;
+  --warning:         #F59E0B;
+  --danger:          #EF4444;
+
+  --radius:          12px;
+  --radius-sm:       8px;
+  --shadow-sm:       0 1px 4px rgba(131,82,165,0.08);
+  --shadow-md:       0 4px 20px rgba(131,82,165,0.12);
+  --shadow-lg:       0 8px 40px rgba(131,82,165,0.18);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-family: 'DM Sans', sans-serif;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--text-main);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--primary-pale); }
+::-webkit-scrollbar-thumb { background: var(--primary-light); border-radius: 99px; }
+
+/* ── Selection ── */
+::selection { background: var(--primary-pale2); color: var(--primary-dark); }
+
+/* ── Focus ring ── */
+*:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ── Smooth transitions ── */
+a, button { transition: all 0.2s ease; }

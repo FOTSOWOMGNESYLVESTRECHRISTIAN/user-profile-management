@@ -1,0 +1,83 @@
+version: '3.8'
+
+networks:
+  proxy-net:
+    external: true
+  frontend-net:
+    driver: bridge
+
+services:
+  # ──────────────────────────────────────────────────────────────────────────
+  #  Frontend Next.js – User Profile Management
+  # ──────────────────────────────────────────────────────────────────────────
+  faroty-profile-frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NODE_ENV: ${NODE_ENV:-production}
+    container_name: faroty-profile-frontend
+    restart: unless-stopped
+    networks:
+      - frontend-net
+      - proxy-net
+    env_file:
+      - .env
+    environment:
+      # ── Next.js ────────────────────────────────────────────────────────────
+      - NODE_ENV=${NODE_ENV:-production}
+      - NEXT_TELEMETRY_DISABLED=1
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+
+      # ── URLs de l'application ──────────────────────────────────────────────
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-https://api-profile.faroty.me}
+      - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-https://profile.faroty.me}
+      - NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-https://profile.faroty.me}
+
+      # ── Services externes ──────────────────────────────────────────────────
+      - NEXT_PUBLIC_AUTH_URL=${NEXT_PUBLIC_AUTH_URL:-https://api-prod.faroty.me/auth}
+      - NEXT_PUBLIC_MEDIA_URL=${NEXT_PUBLIC_MEDIA_URL:-https://media.faroty.me}
+
+      # ── Infos application ──────────────────────────────────────────────────
+      - NEXT_PUBLIC_APP_NAME=${NEXT_PUBLIC_APP_NAME:-Faroty Profile}
+      - NEXT_PUBLIC_APP_DESCRIPTION=${NEXT_PUBLIC_APP_DESCRIPTION:-Gestion de profil utilisateur}
+      - NEXT_PUBLIC_CONTACT_EMAIL=${NEXT_PUBLIC_CONTACT_EMAIL}
+
+      # ── Feature flags ──────────────────────────────────────────────────────
+      - NEXT_PUBLIC_ENABLE_ANALYTICS=${NEXT_PUBLIC_ENABLE_ANALYTICS:-false}
+      - NEXT_PUBLIC_GOOGLE_ANALYTICS_ID=${NEXT_PUBLIC_GOOGLE_ANALYTICS_ID}
+
+      # ── Traefik ────────────────────────────────────────────────────────────
+      - VIRTUAL_HOST=profile.faroty.me
+      - VIRTUAL_PORT=3000
+      - LETSENCRYPT_HOST=profile.faroty.me
+      - LETSENCRYPT_EMAIL=${LETSENCRYPT_EMAIL}
+
+    ports:
+      - "3001:3000"
+
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+    labels:
+      # ── Traefik routing ────────────────────────────────────────────────────
+      - "traefik.enable=true"
+      - "traefik.http.routers.profile-frontend.rule=Host(`profile.faroty.me`)"
+      - "traefik.http.routers.profile-frontend.entrypoints=websecure"
+      - "traefik.http.routers.profile-frontend.tls.certresolver=letsencrypt"
+      - "traefik.http.services.profile-frontend.loadbalancer.server.port=3000"
+      - "traefik.http.routers.profile-frontend.middlewares=profile-security-headers"
+
+      # ── Security headers ───────────────────────────────────────────────────
+      - "traefik.http.middlewares.profile-security-headers.headers.customresponseheaders.X-Content-Type-Options=nosniff"
+      - "traefik.http.middlewares.profile-security-headers.headers.customresponseheaders.X-Frame-Options=DENY"
+      - "traefik.http.middlewares.profile-security-headers.headers.customresponseheaders.X-XSS-Protection=1; mode=block"
+      - "traefik.http.middlewares.profile-security-headers.headers.customresponseheaders.Referrer-Policy=strict-origin-when-cross-origin"
+
+    volumes:
+      - ./public:/app/public

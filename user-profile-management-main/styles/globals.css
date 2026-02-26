@@ -1,0 +1,77 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-primary:          #8352A5;
+  --color-primary-dark:     #6B3D8A;
+  --color-primary-light:    #9F6DC0;
+  --color-primary-pale:     #F5EEF9;
+  --color-primary-pale2:    #EAD9F5;
+
+  --color-background:       #FAFAFA;
+  --color-surface:          #FFFFFF;
+  --color-border:           #E8E0EF;
+  --color-foreground:       #1A1225;
+  --color-muted:            #F5EEF9;
+  --color-muted-foreground: #7A6E85;
+  --color-success:          #22C55E;
+  --color-warning:          #F59E0B;
+  --color-danger:           #EF4444;
+
+  --font-sans:  "Roboto", sans-serif;
+  --font-serif: "Roboto", sans-serif;
+
+  --radius:    12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+
+  --shadow-sm:   0 1px 4px rgba(131,82,165,0.08);
+  --shadow-md:   0 4px 20px rgba(131,82,165,0.12);
+  --shadow-lg:   0 8px 40px rgba(131,82,165,0.18);
+  --shadow-glow: 0 0 20px rgba(131,82,165,0.3);
+
+  --animate-fade-in:  fadeIn 0.3s ease;
+  --animate-slide-up: slideUp 0.3s ease;
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::-webkit-scrollbar       { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--color-primary-pale); }
+::-webkit-scrollbar-thumb { background: var(--color-primary-light); border-radius: 99px; }
+
+::selection {
+  background: var(--color-primary-pale2);
+  color: var(--color-primary-dark);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
